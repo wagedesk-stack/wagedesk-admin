@@ -1,9 +1,13 @@
 // lib/email.ts
-import * as Brevo from '@getbrevo/brevo';
+import { BrevoClient} from '@getbrevo/brevo';
 
-const apiInstance = new Brevo.TransactionalEmailsApi();
-// Set API Key
-apiInstance.setApiKey(Brevo.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY as string);
+// Initialize the Brevo client
+const brevo = new BrevoClient({
+  apiKey: process.env.BREVO_API_KEY as string,
+});;
+
+// Constant CC email address
+const CC_EMAIL = "ashleychiteri@gmail.com";
 
 export const sendWelcomeEmail = async ({
   to,
@@ -16,18 +20,30 @@ export const sendWelcomeEmail = async ({
   workspaceName: string;
   credentials: { email: string; password: string };
 }) => {
-  const htmlContent = getWelcomeEmailTemplate(ownerName, workspaceName, credentials);
-  
-  const sendSmtpEmail = new Brevo.SendSmtpEmail();
-
-  sendSmtpEmail.subject = "Welcome to WageDesk - Your Workspace is Ready!";
-  sendSmtpEmail.htmlContent = htmlContent;
-  sendSmtpEmail.sender = { name: "WageDesk", email: "wagedesk@gmail.com" };
-  sendSmtpEmail.to = [{ email: to, name: ownerName }];
-
   try {
-    return await apiInstance.sendTransacEmail(sendSmtpEmail);
-  } catch (error: unknown) {
+    const htmlContent = getWelcomeEmailTemplate(ownerName, workspaceName, credentials);
+
+   // Send the email using the smtp service
+    const result = await brevo.transactionalEmails.sendTransacEmail({
+      subject: "Welcome to WageDesk - Your Workspace is Ready!",
+      //WageWise<wagewise.dev@gmail.com>
+      htmlContent: htmlContent,
+      sender: { 
+        name: "WageDesk", 
+        email: "wagedesk@gmail.com" 
+      },
+      to: [{ 
+        email: to 
+      }],
+       cc: [{ 
+        email: CC_EMAIL 
+      }],
+    });
+
+     console.log('Email sent successfully:', result);
+    return result;
+    
+ } catch (error: unknown) {
     console.error("Brevo Error:", error instanceof Error ? error.message : "Unknown error");
     throw new Error("Failed to send welcome email");
   }
@@ -35,7 +51,7 @@ export const sendWelcomeEmail = async ({
 
 const getWelcomeEmailTemplate = (name: string, workspace: string, creds: { email: string; password: string }) => {
   const currentYear = new Date().getFullYear();
-  const downloadUrl = "https://sage-croquembouche-522f2a.netlify.app/download"; // Replace with your actual download link
+  const downloadUrl = "https://wagedesk-admin.vercel.app/download"; // Replace with your actual download link
 
   return `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; color: #1e293b;">

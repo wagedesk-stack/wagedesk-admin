@@ -30,7 +30,7 @@ export const sendWelcomeEmail = async ({
       htmlContent: htmlContent,
       sender: { 
         name: "WageDesk", 
-        email: "wagedesk@gmail.com" 
+        email: "noreply@wagedesk.co.ke" 
       },
       to: [{ 
         email: to 
@@ -51,7 +51,7 @@ export const sendWelcomeEmail = async ({
 
 const getWelcomeEmailTemplate = (name: string, workspace: string, creds: { email: string; password: string }) => {
   const currentYear = new Date().getFullYear();
-  const downloadUrl = "https://wagedesk-admin.vercel.app/download"; // Replace with your actual download link
+  const downloadUrl = "https://wagedesk.co.ke/download"; // Replace with your actual download link
 
   return `
     <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; color: #1e293b;">
